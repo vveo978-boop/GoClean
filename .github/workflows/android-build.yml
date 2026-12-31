@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Debug & Release APK
@@ -22,8 +25,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -47,16 +52,42 @@ jobs:
       - name: Build Release APK
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Prepare cleanly named APKs
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk GoClean-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk GoClean-release.apk
+
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GoClean-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: GoClean-debug.apk
           retention-days: 30
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: GoClean-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: GoClean-release.apk
           retention-days: 30
+
+      - name: Publish GitHub Release with APKs
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Go Clean v1.0.0
+          make_latest: "true"
+          body: |
+            الإصدار الأول من تطبيق **Go Clean** (تنظيف وحماية ذكية) بتصميم فاخر أسود وذهبي ودعم كامل للغة العربية (RTL).
+
+            > دعواتكم ودعوات الوالدية عبد الله المرغيش
+
+            ### الملفات الجاهزة للتحميل والتثبيت:
+            - **GoClean-release.apk**: النسخة الموصى بها للتثبيت (مصغّرة ومُحسّنة عبر R8).
+            - **GoClean-debug.apk**: نسخة التطوير والتجربة.
+          files: |
+            GoClean-release.apk
+            GoClean-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
