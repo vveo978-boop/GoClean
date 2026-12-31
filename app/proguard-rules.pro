@@ -1,0 +1,4 @@
+-keepattributes *Annotation*
+-keep class com.marghich.goclean.domain.model.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

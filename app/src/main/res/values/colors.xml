@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_black">#0B0C10</color>
+    <color name="graphite_card">#141721</color>
+    <color name="gold_primary">#D4AF37</color>
+    <color name="gold_radiant">#FFD700</color>
+    <color name="gold_border">#C5A059</color>
+    <color name="champagne_text">#F3E5AB</color>
+</resources>
